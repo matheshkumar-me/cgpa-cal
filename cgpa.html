@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Diploma CGPA Calculator</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    margin:0;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.container{
+    max-width:1000px;
+    margin:30px auto;
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 10px 30px #3335;
+}
+
+h1{
+    text-align:center;
+    color:#333;
+}
+
+select,input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#667eea;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#764ba2;
+}
+
+.semester{
+    margin-top:20px;
+    padding:20px;
+    background:#f5f7ff;
+    border-radius:15px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:center;
+}
+
+th{
+    background:#667eea;
+    color:white;
+}
+
+.result{
+    margin-top:25px;
+    padding:20px;
+    background:#e8fff0;
+    border-radius:15px;
+    font-size:22px;
+    text-align:center;
+}
+
+.hidden{
+    display:none;
+}
+
+.card{
+    text-align:center;
+    padding:20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎓 Diploma CGPA Calculator</h1>
+
+<div class="card">
+
+<h3>Select Student Type</h3>
+
+<select id="type" onchange="loadSemester()">
+
+<option value="">Choose</option>
+<option value="regular">Regular Student</option>
+<option value="lateral">Lateral Entry Student</option>
+
+</select>
+
+</div>
+
+
+<div id="semesterArea"></div>
+
+
+<div class="result">
+
+CGPA : <span id="cgpa">0</span><br>
+Percentage : <span id="percentage">0</span>%
+
+</div>
+
+</div>
+
+
+<script>
+
+let semesters=[];
+let data={};
+
+
+function loadSemester(){
+
+let type=document.getElementById("type").value;
+
+let area=document.getElementById("semesterArea");
+
+area.innerHTML="";
+
+
+if(type=="regular")
+semesters=[1,2,3,4,5,6];
+
+if(type=="lateral")
+semesters=[3,4,5,6];
+
+
+semesters.forEach(s=>{
+
+data[s]=[];
+
+area.innerHTML +=`
+
+<div class="semester">
+
+<h2>Semester ${s}</h2>
+
+<input id="sub${s}" placeholder="Subject Name">
+
+<select id="cr${s}">
+    <option value="">Credit</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+    <option value="6">6</option>
+    <option value="7">7</option>
+    <option value="8">8</option>
+    <option value="9">9</option>
+    <option value="10">10</option>
+    <option value="11">11</option>
+    <option value="12">12</option>
+</select>
+
+<select id="gp${s}">
+    <option value="">Grade</option>
+    <option value="10">O</option>
+    <option value="9">A+</option>
+    <option value="8">A</option>
+    <option value="7">B+</option>
+    <option value="6">B</option>
+    <option value="5">C</option>
+    <option value="0">U</option>
+</select>
+
+
+<button onclick="addSubject(${s})">
+Add
+</button>
+
+
+<table>
+
+<thead>
+
+<tr>
+<th>Subject</th>
+<th>Credit</th>
+<th>Grade</th>
+<th>Point</th>
+<th>Actions</th>
+</tr>
+
+</thead>
+
+
+<tbody id="table${s}">
+
+</tbody>
+
+</table>
+
+
+</div>
+
+`;
+
+});
+
+}
+
+
+
+function addSubject(sem){
+
+let subject=document.getElementById("sub"+sem).value;
+let credit=Number(document.getElementById("cr"+sem).value);
+let grade=Number(document.getElementById("gp"+sem).value);
+
+
+if(!subject || isNaN(credit) || isNaN(grade)){
+    alert("Please fill all fields");
+    return;
+}
+
+
+data[sem].push({
+
+subject,
+credit,
+grade,
+point:credit*grade
+
+});
+
+
+display(sem);
+
+calculate();
+
+// Clear input fields
+document.getElementById("sub"+sem).value = "";
+document.getElementById("cr"+sem).value = "";
+document.getElementById("gp"+sem).value = "";
+
+// Put cursor back in Subject box
+document.getElementById("sub"+sem).focus();
+
+
+}
+
+
+
+function display(sem){
+
+    let table=document.getElementById("table"+sem);
+
+    table.innerHTML="";
+
+    data[sem].forEach((x,index)=>{
+
+        table.innerHTML += `
+        <tr>
+            <td>${x.subject}</td>
+            <td>${x.credit}</td>
+            <td>${x.grade}</td>
+            <td>${x.point}</td>
+
+            <td>
+                <button onclick="editSubject(${sem},${index})">
+                    Edit
+                </button>
+
+                <button onclick="deleteSubject(${sem},${index})"
+                style="background:red;">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        `;
+    });
+
+}
+
+
+
+function editSubject(sem,index){
+
+    let item=data[sem][index];
+
+    let newSubject=prompt(
+        "Subject Name",
+        item.subject
+    );
+
+    if(newSubject===null) return;
+
+    let newCredit=prompt(
+        "Credit",
+        item.credit
+    );
+
+    if(newCredit===null) return;
+
+    let newGrade=prompt(
+        "Grade Point",
+        item.grade
+    );
+
+    if(newGrade===null) return;
+
+    data[sem][index]={
+        subject:newSubject,
+        credit:Number(newCredit),
+        grade:Number(newGrade),
+        point:Number(newCredit)*Number(newGrade)
+    };
+
+    display(sem);
+    calculate();
+}
+
+function deleteSubject(sem,index){
+
+    if(confirm("Delete this subject?")){
+
+        data[sem].splice(index,1);
+
+        display(sem);
+        calculate();
+    }
+}
+
+function calculate(){
+
+    let totalCredit = 0;
+    let totalPoint = 0;
+
+    Object.values(data).forEach(sem => {
+
+        sem.forEach(x => {
+
+            totalCredit += x.credit;
+            totalPoint += x.point;
+
+        });
+
+    });
+
+    let cgpa = 0;
+
+    if(totalCredit > 0){
+        cgpa = totalPoint / totalCredit;
+    }
+
+    document.getElementById("cgpa").innerText =
+        cgpa.toFixed(2);
+
+    document.getElementById("percentage").innerText =
+        (cgpa * 10).toFixed(2);
+}
+
+</script>
+
+</body>
+</html>
